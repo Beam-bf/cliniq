@@ -1,5 +1,13 @@
 # ClinIQ
 
+Where would extra specialist hours make the biggest difference? ClinIQ helps a planner compare wait times and available hours across six fictional Dubai clinics, review suggested changes and record a decision.
+
+[Open ClinIQ](https://cliniq-sage.vercel.app/) · [Follow the demo](HACKATHON_DEMO.md) · [Explore the knowledge base](knowledge/README.md)
+
+The demo uses fictional, aggregate data. Keep patient information out of the app. The local setup below covers the policy search and chat services.
+
+## Local services and verification
+
 Ask ClinIQ now has tested local Cloudflare inference with restricted, server-rendered algorithm results and pgvector evidence. Start `npm.cmd run kb:serve` and `npm.cmd run dev`; sign in for the configured account workspace. See [LIVE_CHAT_VERIFICATION.md](LIVE_CHAT_VERIFICATION.md) for real outputs, setup, restrictions and remaining limits.
 
 The latest conversation, policy-relevance and offline-simulation improvements are documented in [ASK_HALA_UPGRADE_VERIFICATION.md](ASK_HALA_UPGRADE_VERIFICATION.md). Use [HACKATHON_DEMO.md](HACKATHON_DEMO.md) for the demonstration sequence. `npm run test:all` runs both repeatable suites; explicit `test:live`, `test:browser` and `security:secrets` commands cover their separate boundaries.
