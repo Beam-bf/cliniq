@@ -6,6 +6,24 @@ Where would extra specialist hours make the biggest difference? ClinIQ helps a p
 
 The demo uses fictional, aggregate data. Keep patient information out of the app. The local setup below covers the policy search and chat services.
 
+![ClinIQ overview with wait times and available specialist hours](docs/dashboard.jpg)
+
+## Reproduce the checks
+
+Use Node.js 24.22 or later in the 24.x series. From the project root, run the following commands in order. The knowledge tests read the local model and verified PDFs created during setup.
+
+```sh
+npm ci
+npm run build
+npm run typecheck
+npm test
+npm run kb:prepare-model
+npm run kb:ingest
+npm run test:kb
+```
+
+The first two knowledge commands need network access. If a publisher is temporarily unavailable, retry ingestion after service resumes. Keep the checksum checks enabled. See [knowledge setup](knowledge/README.md) for offline use with a verified cache.
+
 ## Local services and verification
 
 Ask ClinIQ now has tested local Cloudflare inference with restricted, server-rendered algorithm results and pgvector evidence. Start `npm.cmd run kb:serve` and `npm.cmd run dev`; sign in for the configured account workspace. See [LIVE_CHAT_VERIFICATION.md](LIVE_CHAT_VERIFICATION.md) for real outputs, setup, restrictions and remaining limits.
