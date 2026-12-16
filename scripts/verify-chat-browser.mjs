@@ -78,6 +78,13 @@ try {
   await mkdir('.browser-qa/halacapacity-chat-qa',{recursive:true});
   const screenshot=await call('Page.captureScreenshot',{format:'png'});
   await writeFile('.browser-qa/halacapacity-chat-qa/mobile.png',Buffer.from(screenshot.data,'base64'));
+  // Escape belongs to the focused control, including an active input method.
+  await evaluate(`document.querySelector('#planning-question').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,isComposing:true}))`);
+  assert.equal(await evaluate(`document.querySelector('.chat-widget').hidden`),false);
+  await evaluate(`document.querySelector('.chat-launcher').focus()`);
+  await evaluate(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+  assert.equal(await evaluate(`document.querySelector('.chat-widget').hidden`),false);
+  await evaluate(`document.querySelector('#planning-question').focus()`);
   await evaluate(`document.querySelector('#planning-question').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
   await wait(`document.querySelector('.chat-widget').hidden`);
   assert.equal(await evaluate(`document.activeElement.classList.contains('chat-launcher')`),true);
