@@ -88,6 +88,17 @@ try {
   await evaluate(`document.querySelector('#planning-question').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
   await wait(`document.querySelector('.chat-widget').hidden`);
   assert.equal(await evaluate(`document.activeElement.classList.contains('chat-launcher')`),true);
+  // Simulate reopening while the composer is disabled during a save.
+  await evaluate(`document.querySelector('#planning-question').disabled = true`);
+  try {
+    await evaluate(`document.querySelector('.chat-launcher').click()`);
+    await wait(`document.activeElement === document.querySelector('.chat-widget-header button')`);
+    await evaluate(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+    await wait(`document.querySelector('.chat-widget').hidden`);
+    assert.equal(await evaluate(`document.activeElement.classList.contains('chat-launcher')`),true);
+  } finally {
+    await evaluate(`document.querySelector('#planning-question').disabled = false`);
+  }
   assert.deepEqual(errors,[]);
   await mkdir('.knowledge',{recursive:true});
   await writeFile('.knowledge/chat-browser-verification.json',JSON.stringify({passed:true,results,publicCloudCalls:0,storedPlansAndApprovalsUnchanged:true,mobileWidth:390,exceptions:errors},null,2));
