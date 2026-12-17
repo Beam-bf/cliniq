@@ -13,7 +13,11 @@ export default function ChatWidget(props: Props) {
   const launcher = useRef<HTMLButtonElement>(null); const panel = useRef<HTMLElement>(null);
   const close = () => { setOpen(false); launcher.current?.focus(); };
   useEffect(() => {
-    if (open) panel.current?.querySelector<HTMLTextAreaElement>('textarea')?.focus();
+    if (!open) return;
+    // The composer can be disabled while saving or waiting for a reply.
+    const target = panel.current?.querySelector('textarea:enabled')
+      ?? panel.current?.querySelector('header button');
+    if (target instanceof HTMLElement) target.focus();
   }, [open]);
   return <>
     <aside id="planning-assistant" ref={panel} role="dialog" aria-modal="false" aria-labelledby="assistant-title" className="chat-widget" hidden={!open}
