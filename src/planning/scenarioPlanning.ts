@@ -9,13 +9,18 @@ export type ScenarioAdjustments = Record<string, RecordAdjustment>;
 export type SavedAdjustments = Partial<Record<StageId, ScenarioAdjustments>>;
 export const recordKey = (clinicId: string, specialtyId: string) => `${clinicId}:${specialtyId}`;
 
+// Index the fixed scenario data once. The same clinic and specialty can have different values in each stage.
+const recordsByStage = new Map(Object.entries(SCENARIO_STAGES).map(([id, stage]) => [
+  id, new Map(stage.records.map(record => [recordKey(record.clinicId, record.specialtyId), record])),
+]));
+
 export function validateAdjustments(stageId: StageId, value: unknown): ScenarioAdjustments {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid scenario adjustments.');
-  const stage = SCENARIO_STAGES[stageId];
-  if (!stage) throw new Error('Unknown scenario.');
+  const records = recordsByStage.get(stageId);
+  if (!records) throw new Error('Unknown scenario.');
   const result: ScenarioAdjustments = {};
   for (const [key, adjustment] of Object.entries(value)) {
-    const record = stage.records.find(item => recordKey(item.clinicId, item.specialtyId) === key);
+    const record = records.get(key);
     if (!record || !adjustment || typeof adjustment !== 'object') throw new Error('Unknown clinic or specialty.');
     const { waitingWeeks, freeHours, referrals } = adjustment as RecordAdjustment;
     if (![waitingWeeks, freeHours, referrals].every(item => typeof item === 'number' && Number.isFinite(item)) ||
