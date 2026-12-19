@@ -42,7 +42,12 @@ export function forecastWait(record: ClinicSpecialtyRecord, seasonalFactor: numb
   } else if (slope <= 0) {
     weeksUntilLimit = null;
   } else {
-    weeksUntilLimit = Math.ceil((WAIT_LIMIT_WEEKS / seasonalFactor - intercept) / slope - (n - 1));
+    const crossing = (WAIT_LIMIT_WEEKS / seasonalFactor - intercept) / slope - (n - 1);
+    // Regression on decimal waits can put an exact week just above its integer.
+    const nearestWeek = Math.round(crossing);
+    weeksUntilLimit = nearestWeek > 0 && Math.abs(crossing - nearestWeek) < 1e-9
+      ? nearestWeek
+      : Math.ceil(crossing);
   }
 
   const confidence = fit >= 0.8 ? 'High' : fit >= 0.5 ? 'Medium' : 'Low';
