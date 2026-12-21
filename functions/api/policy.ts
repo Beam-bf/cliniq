@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: P
   const bytes = new Uint8Array(size); let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
   let body: Record<string, unknown>;
-  try { body = JSON.parse(new TextDecoder().decode(bytes)); if (!body || !['search', 'assess'].includes(String(body.action))) throw new Error('Invalid action'); }
+  try { body = JSON.parse(new TextDecoder().decode(bytes)); if (!body || (body.action !== 'search' && body.action !== 'assess')) throw new Error('Invalid action'); }
   catch { return json({ error: 'Invalid policy request' }, 400); }
   // Never forward account tokens, chat history, audit reasons or arbitrary URLs.
   const payload = body.action === 'search' ? { action: 'search', query: body.query, previousQuery: body.previousQuery }
