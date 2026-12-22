@@ -42,6 +42,9 @@ export function resolvePolicyQuestion(question: string, previousPolicyQuery?: st
   // Only anaphoric follow-ups inherit prior topic context. Explicit new topics
   // and unsupported substantive questions cannot be repaired by old evidence.
   const anaphoric = /^(?:which (?:page|source|section)|where (?:is|does)|does (?:that|it)|can (?:that|it)|why[?!.\s]*$|explain (?:that|it)|tell me more)/i.test(question);
-  const resolvedQuery = previousPolicyQuery && anaphoric && !outsideReviewedScope(question) ? previousPolicyQuery : question;
-  return { resolvedQuery, topic: policyTopic(resolvedQuery) };
+  const topic = policyTopic(question);
+  if (previousPolicyQuery && anaphoric && !topic && !outsideReviewedScope(question)) {
+    return { resolvedQuery: previousPolicyQuery, topic: policyTopic(previousPolicyQuery) };
+  }
+  return { resolvedQuery: question, topic };
 }
